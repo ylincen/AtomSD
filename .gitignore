@@ -22,3 +22,9 @@ logs/*
 *.bak*
 .ipynb_checkpoints/
 figures/output/
+demo_runs/
+demo_runs_results.tgz
+demo/Experiment1/
+demo_runs_run.log
+exp2_*_inputs.tgz
+exp2_*_results.tgz

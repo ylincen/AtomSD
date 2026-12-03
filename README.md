@@ -1,6 +1,8 @@
 # AtomSD: Subgroup Discovery @ Arbitrary Support Thresholds
 This is the official repository of the NeurIPS 2026 paper **"Optimal Subgroup Discovery at Every Support Threshold"**. 
 
+🌐 **[Project page & **interactive demo**](https://ylincen.github.io/AtomSD/)** · 📄 **[Paper (arXiv:2611.03053)](https://arxiv.org/abs/2611.03053)**
+
 Note on naming: the method is called **AtomSD** in the paper. In the code, configuration files, and result files it sometimes appears as `cdtree` / `CDTree`, after the conditional density tree it builds on.
 
 ## 🔥 Fast reproduction of main empirical results at [reproduce_results.ipynb](reproduce_results.ipynb)

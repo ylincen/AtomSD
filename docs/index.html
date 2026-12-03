@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AtomSD Subgroup Explorer</title>
+  <meta name="description" content="Project page and interactive demo for Optimal Subgroup Discovery at Every Support Threshold (NeurIPS 2026): compare AtomSD and baseline subgroups at any support threshold.">
+  <link rel="canonical" href="https://ylincen.github.io/AtomSD/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AtomSD">
+  <meta property="og:title" content="Optimal Subgroup Discovery at Every Support Threshold (NeurIPS 2026)">
+  <meta property="og:description" content="Interactive demo: compare AtomSD with RSD, SD-KL, SD-µ and SyFlow at any minimum support α, and see the subgroups in feature space.">
+  <meta property="og:url" content="https://ylincen.github.io/AtomSD/">
+  <meta property="og:image" content="https://ylincen.github.io/AtomSD/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AtomSD and SyFlow subgroups on the Toxicity dataset at minimum support 50, with held-out KL 0.939 versus 0.296.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Optimal Subgroup Discovery at Every Support Threshold (NeurIPS 2026)">
+  <meta name="twitter:description" content="Interactive demo: compare AtomSD with four baselines at any minimum support α.">
+  <meta name="twitter:image" content="https://ylincen.github.io/AtomSD/preview.png">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css?v=2026120310">
+  <script src="vendor/plotly/plotly-gl2d.min.js" defer></script>
+  <script src="app.js?v=2026120310" defer></script>
+</head>
+<body>
+  <!-- ============================== Hero ============================== -->
+  <header class="hero">
+    <div class="col">
+      <p class="venue"><span class="mono">NeurIPS 2026 Spotlight</span></p>
+      <h1 class="title">Optimal Subgroup Discovery<br>at Every Support Threshold</h1>
+      <p class="authors">
+        <span>Lincen Yang<sup>1,*</sup></span>
+        <span>Qi Huang<sup>1,*</sup></span>
+        <span>Niki van Stein<sup>1</sup></span>
+        <span>Thomas Bäck<sup>1</sup></span>
+        <span>Matthijs van Leeuwen<sup>1</sup></span>
+        <span>Zhong Li<sup>2,1,†</sup></span>
+      </p>
+      <p class="affils">
+        <span><sup>1</sup>LIACS, Leiden University</span>
+        <span><sup>2</sup>Great Bay University</span>
+      </p>
+      <p class="notes"><sup>*</sup>Equal contribution &nbsp; <sup>†</sup>Corresponding author</p>
+      <nav class="buttons" aria-label="Project links">
+        <a class="btn" href="https://arxiv.org/abs/2611.03053">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M4 1.5h5.5L13 5v9.5H4zM9.5 1.5V5H13M6 8h5M6 10.5h5M6 13h3"/></svg>
+          Paper
+        </a>
+        <a class="btn" href="https://github.com/ylincen/AtomSD">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          Code
+        </a>
+        <a class="btn" href="#demo">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M2 13.5h12M3.5 11V7M7 11V3.5M10.5 11V6M14 11V9"/></svg>
+          Interactive demo
+        </a>
+        <a class="btn" href="#bibtex">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M5 3.5 1.5 8 5 12.5M11 3.5 14.5 8 11 12.5"/></svg>
+          BibTeX
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============================== Overview ============================== -->
+  <section class="section" aria-labelledby="tldr-title">
+    <div class="col">
+      <div class="tldr">
+        <p class="kicker mono" id="tldr-title">TL;DR</p>
+        <p>Pick any minimum support α. Under a partition-based model, we prove that the most deviating subgroup with at least α points is
+          always a <strong>union of whole atoms plus at most one partial atom</strong>. So, we reduce subgroup discovery to
+          two steps: learn the atoms, then choose them. <strong>AtomSD</strong> does exactly that.</p>
+      </div>
+
+      <figure class="method-fig">
+        <svg id="method-svg" viewBox="0 0 900 270" role="img" aria-labelledby="method-fig-cap"></svg>
+        <figcaption id="method-fig-cap">
+          <span class="mono">Fig. 1</span> The AtomSD recipe. (a) Data with a numeric target Y.
+          (b) A conditional density tree splits feature space into <em>atoms</em>, regions where Y's distribution is
+          roughly constant. (c) For a given α, greedy atom selection (GAP) returns whole atoms plus at most one shrunk
+          partial atom (dashed).
+        </figcaption>
+      </figure>
+
+      <h2 class="h2"><span class="mono num">01</span>Overview</h2>
+      <p>
+        Subgroup discovery aims to identify regions of the feature space where a target variable deviates from its
+        marginal distribution. Deviation and support pull in opposite directions: small subgroups can be highly deviating
+        but statistically meaningless, while large ones cannot deviate much by construction. Existing methods collapse the
+        two into a single quality measure, implicitly committing to one trade-off and making it difficult to recover the
+        most deviating subgroup under a user-specified support constraint.
+      </p>
+      <p>
+        <strong>Our approach.</strong> We approach subgroup discovery from a probabilistic modeling perspective. Our key
+        insight is that when the data-generating distribution admits a partition-based structure, where the feature space
+        decomposes into regions with homogeneous conditional distributions <em>P</em>(<em>Y</em>&nbsp;|&nbsp;<em>X</em>),
+        which we refer to as <em>atoms</em>, the search for optimal subgroups at every support level collapses to a
+        combinatorial search problem over a finite set of atoms. Specifically, we prove that under any support constraint,
+        the optimal subgroup is a union of whole atoms together with at most one fractional atom. This suggests a clean
+        two-step recipe: first learn a partition of the feature space into atoms with (approximately) homogeneous
+        conditional distributions of the target, then select atoms to optimize deviation under any desired support
+        constraint.
+      </p>
+      <p class="contrib-title"><strong>Contributions.</strong></p>
+      <ul class="contrib">
+        <li>We develop, to our knowledge, the first theoretical and structural characterization of KL-optimal subgroups
+          under support constraints. Under a partition-based generative model, we prove that every point on the
+          deviation-support Pareto front is a union of whole atoms plus at most one fractional atom (Theorem 3.5). Under
+          distinct generating distributions, this structure is also necessary (Corollary 3.6).</li>
+        <li>Our theory suggests a modular recipe for learning optimal subgroups from data, i.e., estimate a homogeneous
+          partition, then select atoms, which reduces an uncountable search space to a finite combinatorial problem that
+          can be solved at any user-specified support threshold.</li>
+        <li>We instantiate the recipe with a partition estimator
+          (<a href="https://openreview.net/forum?id=5SUP6vUVkP">CDTree</a>) and a greedy atom-selection algorithm (GAP),
+          which together form the AtomSD framework. Across 19 benchmark datasets, AtomSD achieves the best average rank
+          across a wide range of support thresholds, empirically validating the sufficiency of our theoretical results.
+          When applied as a post-processing step, AtomSD also reliably improves subgroups returned by four existing
+          methods, validating the necessity condition implied by our theorem.</li>
+      </ul>
+      <p>
+        The <a href="#demo">interactive demo</a> below lets you move the support threshold α continuously on two of these
+        datasets, compare AtomSD with RSD, SD-KL, SD-µ and SyFlow, and switch on the post-processing step.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================== Demo ============================== -->
+  <section class="section demo" id="demo" aria-labelledby="demo-title">
+    <div class="col">
+      <h2 class="h2" id="demo-title"><span class="mono num">02</span>Interactive demo</h2>
+      <p>
+        Choose a dataset and drag α. Every number is a held-out KL on one cross-validation fold, computed exactly as in
+        the paper; the grey value under it is the 3-fold average reported in Table 1.
+      </p>
+      <p class="dataset-desc" id="dataset-desc"></p>
+    </div>
+
+    <div class="controls" aria-label="Controls">
+      <div class="wide controls-grid">
+        <div class="control" role="tablist" aria-label="Dataset" id="dataset-tabs"></div>
+
+        <div class="control control-alpha">
+          <label for="alpha" class="control-label" title="Subgroups are found on the training split and must contain at least α training points, whichever points are shown below.">minimum support α (training points)</label>
+          <div class="alpha-row">
+            <div class="slider-wrap">
+              <input type="range" id="alpha" min="0" max="0" step="1" value="0">
+              <div class="slider-ticks" id="alpha-ticks" aria-hidden="true"></div>
+            </div>
+            <output id="alpha-out" for="alpha" class="alpha-out">–</output>
+          </div>
+        </div>
+
+        <div class="control">
+          <span class="control-label" id="fold-label">fold</span>
+          <div class="seg" role="radiogroup" aria-labelledby="fold-label" id="fold-seg"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="wide">
+      <p class="status-line mono" id="status-line" aria-live="polite">Loading…</p>
+
+      <div class="block" aria-labelledby="methods-title">
+        <div class="block-head">
+          <h3 id="methods-title">What each method returns at this α</h3>
+        </div>
+        <div class="chips" id="method-chips" role="radiogroup" aria-label="Baseline to compare with AtomSD"></div>
+        <div class="block-head compare-head">
+          <div class="compare-control">
+            <span class="control-label" id="compare-label">compare AtomSD with</span>
+            <div class="seg seg-small" role="radiogroup" aria-labelledby="compare-label" id="compare-seg"></div>
+          </div>
+          <div class="refine-control">
+            <span class="control-label" id="refine-label">baseline subgroups</span>
+            <div class="seg seg-small" role="radiogroup" aria-labelledby="refine-label" id="refine-seg"></div>
+          </div>
+        </div>
+        <div class="display-controls" aria-label="Display options">
+          <div class="control">
+            <span class="control-label" id="filter-label" title="Display only: which points are drawn. Subgroups and α always refer to the training split; held-out KL uses the held-out split.">show points</span>
+            <div class="seg" role="radiogroup" aria-labelledby="filter-label" id="filter-seg"></div>
+          </div>
+
+          <div class="control">
+            <span class="control-label" id="view-label">view</span>
+            <div class="seg" role="radiogroup" aria-labelledby="view-label" id="view-seg"></div>
+          </div>
+
+          <div class="control control-pair" id="pair-control">
+            <span class="control-label">feature pair</span>
+            <div class="pair-selects">
+              <label class="visually-hidden" for="fx">x feature</label>
+              <select id="fx"></select>
+              <span aria-hidden="true">×</span>
+              <label class="visually-hidden" for="fy">y feature</label>
+              <select id="fy"></select>
+            </div>
+          </div>
+        </div>
+        <p class="block-note" id="methods-note"></p>
+        <p class="refine-note" id="refine-note" hidden></p>
+        <div class="legend-inline" aria-label="Point legend">
+          <span><i class="dot dot-train"></i>training point</span>
+          <span><i class="dot dot-test"></i>held-out point</span>
+          <span><i class="dot dot-bg"></i>not in subgroup</span>
+          <span><i class="box-key box-solid"></i>rule box / whole atom</span>
+          <span><i class="box-key box-dash"></i>AtomSD partial atom</span>
+        </div>
+        <div class="method-grid" id="method-grid"></div>
+      </div>
+
+      <div class="block" aria-labelledby="kl-title">
+        <div class="block-head">
+          <h3 id="kl-title">KL at each support threshold</h3>
+          <div class="seg seg-small" role="radiogroup" aria-label="KL lines" id="kl-seg"></div>
+        </div>
+        <p class="block-note">
+          Solid: training KL (what each method optimises). Dashed: held-out KL on the selected fold. Hollow markers at 0:
+          no subgroup with at least α training points, so the method falls back to the whole dataset. Held-out KL can
+          rise with α because AtomSD's search is greedy and held-out estimates are noisy. Click the chart to move α.
+        </p>
+        <div id="kl-chart" class="chart chart-kl" role="img" aria-label="KL divergence against minimum support for each method"></div>
+        <div class="kl-legend" id="kl-legend" aria-label="Chart legend"></div>
+      </div>
+
+      <div class="block" aria-labelledby="atoms-title">
+        <div class="block-head">
+          <h3 id="atoms-title">AtomSD's atoms</h3>
+        </div>
+        <p class="block-note">
+          Each box is one <em>atom</em>: a region of feature space where Y behaves the same throughout (a leaf of the
+          CDTree learned on this fold). AtomSD builds its subgroup for the current α out of these atoms:
+        </p>
+        <ul class="atom-legend">
+          <li><span class="state full"><i></i></span><strong>used whole</strong>: the entire atom is in the subgroup</li>
+          <li><span class="state partial"><i></i></span><strong>used in part</strong>: at most one atom, cut down to a smaller box</li>
+          <li><span class="state out"><i></i></span><strong>not used</strong></li>
+        </ul>
+        <div class="atoms-layout">
+          <div id="atoms-chart" class="chart chart-atoms" role="img" aria-label="Atoms of the selected fold in the current feature pair"></div>
+          <div class="atoms-table-wrap">
+            <table class="atoms-table" id="atoms-table">
+              <caption class="visually-hidden">Atoms of the selected fold and whether AtomSD includes them</caption>
+              <thead><tr><th scope="col">atom</th><th scope="col">training n</th><th scope="col">training KL</th><th scope="col">held-out KL</th><th scope="col">at this α</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="block" aria-labelledby="matrix-title">
+        <div class="block-head">
+          <h3 id="matrix-title">All feature pairs</h3>
+          <div class="matrix-pick">
+            <label for="matrix-method">method</label>
+            <select id="matrix-method"></select>
+          </div>
+        </div>
+        <p class="block-note">Every pair of features for one method. Click a cell to show that pair above.</p>
+        <div id="matrix" class="matrix"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== Notes ============================== -->
+  <section class="section" id="how-to-read" aria-labelledby="read-title">
+    <div class="col">
+      <h2 class="h2" id="read-title"><span class="mono num">03</span>How to read the demo</h2>
+      <ul class="read">
+        <li><strong>α</strong> is the minimum number of training points a subgroup must contain. Small subgroups have unreliable KL estimates, so α starts at 50 (see Appendix C.2 of the paper).</li>
+        <li><strong>Baselines</strong> (RSD, SD-KL, SD-µ, SyFlow): At every α the demo shows the subgroup with the highest training KL among those with at least α points, as in the paper. When none qualifies, the method falls back to the whole dataset (KL = 0).</li>
+        <li><strong>AtomSD</strong> is re-run at every α: it selects whole atoms plus at most one partial atom.</li>
+        <li><strong>Refined by AtomSD</strong> (Section 5.3, the paper's necessity result): a baseline's subgroups at that α are rebuilt from the atoms they overlap, keeping whole atoms plus at most one partial atom, and the best rebuilt subgroup is shown. A subgroup that cuts partially through two or more atoms cannot be optimal, so this usually raises its KL.</li>
+        <li><strong>Rule boxes</strong> are projections of multi-dimensional boxes onto two features, so a box can contain grey points that fail a condition on another feature. Point colour always shows actual membership. SyFlow's written rules are approximate and may differ slightly from its members.</li>
+        <li><strong>Training KL</strong> of AtomSD can occasionally rise with α because the search is greedy. The dotted "best feasible so far" line is derived from the runs at higher α and is shown for reference only.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================== BibTeX ============================== -->
+  <section class="section" id="bibtex" aria-labelledby="bib-title">
+    <div class="col">
+      <h2 class="h2" id="bib-title"><span class="mono num">04</span>BibTeX</h2>
+      <div class="bib">
+        <button type="button" class="copy mono" id="copy-bib">copy</button>
+<pre class="mono" id="bib-text">@inproceedings{yang2026atomsd,
+  title         = {Optimal Subgroup Discovery at Every Support Threshold},
+  author        = {Yang, Lincen and Huang, Qi and van Stein, Niki and B{\"a}ck, Thomas and van Leeuwen, Matthijs and Li, Zhong},
+  booktitle     = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year          = {2026},
+  eprint        = {2611.03053},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2611.03053}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="col">
+      <p>Datasets: public benchmarks from the UCI Machine Learning Repository, as provided in the repository's dataset folder; copyright remains with the original providers.
+        Code: <a href="https://github.com/ylincen/AtomSD">github.com/ylincen/AtomSD</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
